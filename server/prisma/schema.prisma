@@ -1,0 +1,115 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// SQLite is used for zero-config local development.
+// For production PostgreSQL, switch provider to "postgresql" —
+// the schema is PostgreSQL-compatible; Role/Plan/Status are plain
+// strings validated with Zod in the API layer.
+
+model User {
+  id           String           @id @default(cuid())
+  email        String           @unique
+  passwordHash String
+  name         String
+  role         String           @default("USER") // USER | ADMIN
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  projects     Project[]
+  subscription Subscription?
+  contactMsgs  ContactMessage[]
+}
+
+model Project {
+  id        String   @id @default(cuid())
+  name      String
+  apiKey    String   @unique
+  createdAt DateTime @default(now())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  monitors  Monitor[]
+  events    Event[]
+
+  @@index([userId])
+}
+
+model Monitor {
+  id             String     @id @default(cuid())
+  name           String
+  url            String
+  method         String     @default("GET")
+  expectedStatus Int        @default(200)
+  intervalSec    Int        @default(300)
+  paused         Boolean    @default(false)
+  createdAt      DateTime   @default(now())
+  projectId      String
+  project        Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  checks         Check[]
+  incidents      Incident[]
+
+  @@index([projectId])
+}
+
+model Check {
+  id         String   @id @default(cuid())
+  statusCode Int
+  latencyMs  Int
+  ok         Boolean
+  createdAt  DateTime @default(now())
+  monitorId  String
+  monitor    Monitor  @relation(fields: [monitorId], references: [id], onDelete: Cascade)
+
+  @@index([monitorId, createdAt])
+}
+
+model Incident {
+  id         String    @id @default(cuid())
+  reason     String
+  startedAt  DateTime  @default(now())
+  resolvedAt DateTime?
+  monitorId  String
+  monitor    Monitor   @relation(fields: [monitorId], references: [id], onDelete: Cascade)
+
+  @@index([monitorId])
+}
+
+model Event {
+  id        String   @id @default(cuid())
+  route     String
+  method    String
+  status    Int
+  latencyMs Int
+  createdAt DateTime @default(now())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, createdAt])
+}
+
+model Subscription {
+  id                String   @id @default(cuid())
+  plan              String   @default("FREE") // FREE | PRO | SCALE
+  status            String   @default("ACTIVE") // ACTIVE | PAST_DUE | CANCELED
+  cancelAtPeriodEnd Boolean  @default(false)
+  currentPeriodEnd  DateTime @default(now())
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  userId            String   @unique
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  createdAt DateTime @default(now())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+}

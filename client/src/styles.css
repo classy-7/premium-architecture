@@ -1,0 +1,68 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  html.light {
+    color-scheme: light;
+  }
+
+  body {
+    @apply bg-surface-950 text-ink-200 font-sans antialiased;
+  }
+
+  html.light body {
+    @apply bg-[#f5f6fb] text-[#2a3154];
+  }
+
+  ::selection {
+    @apply bg-accent-500/40 text-white;
+  }
+
+  *:focus-visible {
+    @apply outline-none ring-2 ring-accent-400/70 ring-offset-2 ring-offset-surface-950;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .glass {
+    @apply bg-surface-850/60 backdrop-blur-xl border border-white/[0.07] shadow-card;
+  }
+
+  html.light .glass {
+    @apply bg-white/70 border-black/[0.06] shadow-[0_20px_50px_-20px_rgba(30,30,80,0.15)];
+  }
+
+  .gradient-text {
+    @apply bg-gradient-to-r from-accent-300 via-accent-400 to-aurora-400 bg-clip-text text-transparent;
+  }
+
+  .section-pad {
+    @apply px-5 sm:px-8 lg:px-12 max-w-7xl mx-auto;
+  }
+
+  .skeleton {
+    @apply animate-shimmer rounded-md bg-[linear-gradient(90deg,#141830_25%,#1d2340_50%,#141830_75%)] bg-[length:800px_100%];
+  }
+}
